@@ -9,8 +9,6 @@ S = {
           "https://mpce.mp.br/institucional/centros-de-apoio-operacional/caomace/areas-protegidas/"),
  "aracati": ("Diário do Nordeste – Aracati: Lei Municipal 029/2005 e Decreto 005/2020 (Canoa Quebrada, Majorlândia, Quixaba)",
           "https://diariodonordeste.verdesmares.com.br/ceara/motorista-que-voou-com-carro-em-duna-de-canoa-quebrada-e-multado-e-tem-cnh-suspensa-entenda-1.3651914"),
- "icapui": ("Câmara de Icapuí – Lei Municipal 1006/2024 (trechos onde o tráfego de veículos deve ser evitado)",
-          "https://sapl.icapui.ce.leg.br/media/sapl/public/normajuridica/2024/2954/lei_municipal_no_1006-2024.pdf"),
  "beberibe": ("Prefeitura de Beberibe – Lei Municipal 1612/2026 (define áreas costeiras liberadas a atividades motorizadas)",
           "https://www.beberibe.ce.gov.br/leis.php?id=2939"),
  "forveto": ("O Povo (14/01/2022) – Prefeito veta trecho de lei que liberaria buggy em dunas, praias e lagoas de Fortaleza",
@@ -116,14 +114,8 @@ T = [
  dict(n="Pontal do Maceió / Barra do Fortim", m="Fortim", k="praia", c=[-4.425,-37.775], km=4, law=DET+NOLAW, src=["dn21"]),
  dict(n="Canoa Quebrada, Majorlândia e Quixaba", m="Aracati", k="municipal", a=[-4.515,-37.715], b=[-4.585,-37.635],
       law="Proibido para veículos particulares. A Lei municipal nº 029/2005 regula o uso de veículos nessas praias e o Decreto municipal nº 005/2020 exige autorização e trilhas demarcadas; só operadores credenciados (Buggy-turismo, Lei 366/2017) circulam. APA municipal de Canoa Quebrada (Lei 035/2002). Multa municipal de R$ 1.000 na reincidência.", src=["canoa25","aracati","dn21"]),
- dict(n="Retiro Grande a Ponta Grossa", m="Icapuí", k="municipal", a=[-4.595,-37.575], b=[-4.628,-37.505],
-      law="Lei municipal nº 1006/2024, art. 2º, IV – trecho onde o tráfego de veículos deve ser evitado (lagoa, mangue, olhos d'água). Inserido na APA Berçários da Vida Marinha – Decreto estadual nº 34.565/2022.", src=["icapui","mpce"]),
- dict(n="Redonda a Barreiras", m="Icapuí", k="municipal", a=[-4.638,-37.48], b=[-4.67,-37.42],
-      law="Lei municipal nº 1006/2024, art. 2º, III – inclui o recinto de aclimatação de peixes-boi. Redonda, Peroba e Barreiras sinalizadas pelo Detran-CE. APA Berçários da Vida Marinha – Decreto estadual nº 34.565/2022.", src=["icapui","dn21","mpce"]),
- dict(n="Barrinha a Praia das Placas", m="Icapuí", k="municipal", a=[-4.69,-37.385], b=[-4.715,-37.345],
-      law="Lei municipal nº 1006/2024, art. 2º, II – delta de maré e área de aves. APA Berçários da Vida Marinha – Decreto estadual nº 34.565/2022.", src=["icapui","mpce"]),
- dict(n="Quitérias a Praia do Ceará (Manibu)", m="Icapuí", k="municipal", a=[-4.745,-37.31], b=[-4.825,-37.255],
-      law="Lei municipal nº 1006/2024, art. 2º, I – inclui o estuário do Rio Arrombado, entre Peixe Gordo e Manibu. APA Berçários da Vida Marinha – Decreto estadual nº 34.565/2022.", src=["icapui","mpce"]),
+ dict(n="Redonda, Peroba e Barreiras", m="Icapuí", k="praia", a=[-4.638,-37.48], b=[-4.67,-37.42],
+      law=DET+" A Lei municipal 1006/2024 de Icapuí trata só de kitesurf e wing foil e não proíbe veículos. O litoral do município está na APA Berçários da Vida Marinha (Decreto estadual nº 34.565/2022); regra específica sobre veículos na praia não localizada.", src=["dn21","mpce"]),
 ]
 
 RMF = {"Caucaia","Fortaleza","Aquiraz","Cascavel","São Gonçalo do Amarante","Paracuru","Paraipaba","Trairi"}

@@ -38,7 +38,7 @@ Cada trecho em `data.py` tem nome, município, tipo, coordenadas aproximadas (ce
 
 - Diário do Nordeste: lista do Detran-CE de trechos proibidos (2021)
 - MPCE/CAOMACE: decretos das unidades de conservação do Ceará
-- Leis municipais: Beberibe 1612/2026, Icapuí 1006/2024, Aracati 029/2005 e Decreto 005/2020, Paracuru 2.022/2022, Cruz 580/2017
+- Leis municipais: Beberibe 1612/2026, Aracati 029/2005 e Decreto 005/2020, Paracuru 2.022/2022, Cruz 580/2017
 - ICMBio: credenciamento de transporte no Parque Nacional de Jericoacoara
 
 A lista completa, com links, está no rodapé do mapa.
