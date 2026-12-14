@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Praias do Ceará: onde é proibido dirigir</title>
+<meta name="claude:search" content="Mapa interativo do litoral do Ceará que mostra os trechos de praia e as áreas de dunas onde o trânsito de veículos e passeios de buggy são proibidos ou permitidos, com a lei municipal, estadual ou federal de cada trecho. O mapa se divide em Costa do Sol Poente e Costa do Sol Nascente, com a orla de Fortaleza excluída. Os trechos sem proibição mapeada aparecem em verde, como presumidamente permitidos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ee,#0c1820);--ink:light-dark(#12222b,#e9eef0);--mute:light-dark(#4f5f66,#9fb0b7);--sea:light-dark(#0e4a68,#071c29);--land:light-dark(#f2e2bd,#2a3236);--land2:light-dark(#e6d6b2,#20272b);--line:light-dark(#d8c9a6,#33424a);--card:light-dark(#fff,#13232c);
+--red:#e3263a;--ok:#14a06b;--accent:#0a7fb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+header{background:var(--sea);color:#fff;padding:22px 16px 18px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;max-width:70ch;color:#cfe3ee}
+.warn{background:#fff3cd;color:#5a4300;border-left:5px solid #f0b400;padding:10px 14px;margin:14px 0 0;border-radius:6px;font-size:15px;max-width:900px}
+.warn summary{cursor:pointer;min-height:24px}
+.bar{padding:8px 16px;background:var(--sea);position:sticky;top:0;z-index:1001;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;flex-wrap:wrap}
+.seg button{font:600 15px Archivo,sans-serif;border:0;background:none;color:#fff;padding:0 16px;min-height:44px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--sea)}
+.seg button:focus-visible,.chk input:focus-visible,input:focus-visible,.item:focus-visible{outline:3px solid #ffcf3f;outline-offset:2px}
+.chk{display:flex;gap:8px;flex-wrap:wrap;color:#fff;font-size:15px}
+.chk label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer;white-space:nowrap}
+.chk input{width:18px;height:18px;margin:0}
+.lbl{color:#fff;font-size:14px;font-weight:600}
+.sw{display:inline-block;width:22px;height:6px;border-radius:3px}
+.map{height:min(46vh,520px);min-height:320px;background:var(--sea)}
+.mapbg{background:var(--sea)}
+.mh{background:var(--sea);color:#fff;border-top:3px solid #ffcf3f;padding:8px 16px}
+.mh h2{display:inline;font-size:22px;margin:0 10px 0 0}.mh span{color:#cfe3ee;font-size:14px}
+.leaflet-container{font:14px Archivo,sans-serif;background:var(--sea)}
+.leaflet-popup-content{margin:12px 14px;max-width:min(300px,72vw);max-height:46vh;overflow:auto}
+.leaflet-popup-content h3{margin:0 0 4px;font-size:17px;line-height:1.2}
+.pm{color:#555;font-size:13px;margin-bottom:6px}
+.leaflet-tooltip.mlab{background:none;border:0;box-shadow:none;color:light-dark(#6b5a35,#9aa6ab);font-weight:600;font-size:12px;padding:0}
+.leaflet-tooltip.mlab:before{display:none}
+.hide-lab .mlab{display:none}
+path.land{fill:var(--land);stroke:var(--line)}path.land2{fill:var(--land2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;padding:22px 16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.st h2{margin:0 0 10px;font-size:20px}
+.nums{display:flex;gap:18px;flex-wrap:wrap}
+.nums div{flex:1 1 90px}
+.nums b{display:block;font-size:32px;line-height:1.05}
+.nums span{font-size:13px;color:var(--mute)}
+.track{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:12px;background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);padding:0 16px}
+.legend span{display:flex;align-items:center;gap:6px}
+section{padding:10px 16px 26px}
+h2.sec{font-size:26px;line-height:1.1;margin:18px 0 8px}
+#q{font:16px Archivo,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:420px;min-height:44px;background:var(--card);color:var(--ink)}
+#list,#list2,#list3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:14px}
+.st-b{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:4px;color:#fff;margin-bottom:4px}.st-b.no{background:#e3263a}.st-b.yes{background:#14a06b}
+.lm{width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #12222b}
+.leaflet-tooltip.blab{background:rgba(255,255,255,.92);border:0;box-shadow:0 1px 3px rgba(0,0,0,.3);color:#12222b;font-size:12px;font-weight:600;padding:1px 6px}
+.leaflet-tooltip.blab.x{color:#555;font-weight:400;font-style:italic}
+.hide-blab .blab{display:none}
+.item{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:8px;padding:12px 14px;cursor:pointer}
+.item h3{margin:0;font-size:17px;line-height:1.25}
+.meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;color:#fff;margin-right:4px}
+.item p{margin:0 0 6px;font-size:14.5px}
+.item ul{margin:0;padding-left:18px;font-size:13px}
+.grp{border-top:1px solid var(--line);padding:4px 0 14px}
+.grp summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:52px}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary h3{margin:0;font-size:21px}
+.grp summary::after{content:"+";font-size:26px;font-weight:600;color:var(--accent);padding:0 6px}
+.grp[open] summary::after{content:"−"}
+.fit{background:#fff;border:0;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.35);font:600 13px Archivo,sans-serif;padding:0 10px;min-height:34px;cursor:pointer;color:#12222b}
+@media(max-width:700px){
+ header{padding:16px 14px 12px}
+ h1{font-size:27px}
+ header p{font-size:15px}
+ .warn{font-size:14px;margin-top:10px}
+ .bar{padding:6px 10px}
+ .bar .wrap{flex-wrap:nowrap!important}
+ .lbl{display:none}
+ .chk{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;font-size:14px;width:100%}
+ .chk::-webkit-scrollbar{display:none}
+ .chk label{flex:none;min-height:38px;padding:0 9px 0 6px;font-size:13px}
+ .chk .sw{width:14px}
+ .mh{padding:10px 14px 6px;border-top-width:2px}
+ .mh h2{display:block;font-size:19px}
+ .mh span{font-size:13px}
+ .map{margin:0 10px 10px;border-radius:12px;overflow:hidden;min-height:0}
+ #mapP{height:clamp(250px,64vw,380px)}
+ #mapN{height:clamp(340px,105vw,520px)}
+ .mh,.map{scroll-margin-top:56px}
+ .stats{padding:16px 12px;gap:10px}
+ .st{padding:12px}
+ .nums b{font-size:26px}
+ .legend{font-size:13px;padding:0 12px;gap:6px 12px}
+ section{padding:8px 12px 20px}
+ h2.sec{font-size:22px}
+ .item{padding:10px 12px}
+}
+.method{max-width:820px}
+.method li{margin-bottom:6px}
+footer{padding:20px 16px 40px;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Onde é proibido dirigir na praia no Ceará</h1>
+<p>Trechos de praia e áreas de dunas onde o trânsito de veículos é proibido ou permitido, com a lei de cada um. Vermelho é proibido, verde é permitido e azul só com bugueiro credenciado. A orla de Fortaleza fica de fora.</p>
+<details class="warn"><summary><b>Atenção:</b> mapa aproximado, pode estar incompleto. <u>Ler aviso</u></summary>Feito a partir de leis e reportagens públicas. Ele pode estar incompleto ou desatualizado, e os limites dos trechos são estimados. "Sem proibição mapeada" não é autorização: o Código de Trânsito, as placas no local, as dunas, os mangues e os ninhos de tartaruga continuam valendo. Confira com a prefeitura, o Detran-CE e a SEMA antes de dirigir.</details>
+</div></header>
+<div class="bar"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between">
+<span class="lbl">Mostrar nos dois mapas:</span>
+<div class="chk">
+<label><input type="checkbox" id="c-proib" checked><span class="sw" style="background:var(--red)"></span>Proibido</label>
+<label><input type="checkbox" id="c-ok" checked><span class="sw" style="background:var(--ok)"></span>Permitido</label>
+<label><input type="checkbox" id="c-dz" checked><span class="sw" style="background:#e9b949"></span>Dunas</label>
+<label><input type="checkbox" id="c-rmf" checked><span class="sw" style="background:#111;outline:1px dashed #fff"></span>RMF</label>
+</div></div></div>
+<div class="mh"><div class="wrap"><h2>Costa do Sol Poente</h2><span>De Caucaia à divisa com o Piauí (oeste de Fortaleza)</span></div></div>
+<div class="mapbg"><div id="mapP" class="map" role="region" aria-label="Mapa da Costa do Sol Poente"></div></div>
+<div class="mh"><div class="wrap"><h2>Costa do Sol Nascente</h2><span>De Aquiraz à divisa com o Rio Grande do Norte (leste de Fortaleza)</span></div></div>
+<div class="mapbg"><div id="mapN" class="map" role="region" aria-label="Mapa da Costa do Sol Nascente"></div></div>
+<div class="wrap">
+<div class="stats" id="stats"></div>
+<div class="legend">
+<span><i class="sw" style="background:var(--red)"></i><b style="color:var(--ink)">Vermelho: PROIBIDO</b>&nbsp;transitar</span>
+<span><i class="sw" style="background:var(--ok)"></i><b style="color:var(--ink)">Verde: PERMITIDO</b>&nbsp;(nenhuma proibição encontrada)</span>
+<span><i class="sw" style="background:#111"></i><b style="color:var(--ink)">Preto: Fortaleza</b>&nbsp;(proibido, excluída do mapa)</span>
+<span><i class="sw" style="background:var(--red);outline:2px dashed #fff;outline-offset:-2px"></i>Traço branco: proibido dentro da Região Metropolitana</span>
+<span><i class="sw" style="background:#14a06b;opacity:.5;height:12px"></i><b style="color:var(--ink)">Área verde tracejada:</b>&nbsp;dunas com passeio permitido nas trilhas da lei</span>
+<span><i class="sw" style="background:#2563eb;opacity:.5;height:12px"></i><b style="color:var(--ink)">Área azul tracejada:</b>&nbsp;dunas só com bugueiro credenciado</span>
+<span><i class="sw" style="background:#e3263a;opacity:.5;height:12px"></i><b style="color:var(--ink)">Área vermelha tracejada:</b>&nbsp;dunas proibidas</span>
+<span>Toque em qualquer trecho para ver de onde até onde ele vai e a lei que vale ali.</span>
+</div>
+<section>
+<h2 class="sec">Lista de trechos</h2>
+<input id="q" type="search" placeholder="Buscar praia, município ou lei" aria-label="Buscar trecho">
+<details class="grp" open><summary><h3 id="lt">Trechos proibidos</h3></summary>
+<div id="list"></div></details>
+<details class="grp" open><summary><h3 id="lt2">Trechos permitidos</h3></summary>
+<p style="margin:0;color:var(--mute)">Cada trecho verde começa onde termina um trecho proibido (ou numa divisa de município) e vai até o próximo.</p>
+<div id="list2"></div></details>
+<details class="grp" open><summary><h3 id="lt3">Dunas</h3></summary>
+<p style="margin:0;color:var(--mute)">Áreas de dunas com regra conhecida. As áreas desenhadas são aproximadas; as trilhas exatas estão nas fontes de cada uma.</p>
+<div id="list3"></div></details>
+</section>
+<section class="method">
+<h2 class="sec">Como o mapa foi feito</h2>
+<ul>
+<li><b>Divisão:</b> a Costa do Sol Nascente vai da divisa com o Rio Grande do Norte (Icapuí) até a foz do Rio Pacoti. A Costa do Sol Poente vai da foz do Rio Ceará até a divisa com o Piauí. A orla de Fortaleza, entre as duas, está excluída por inteiro.</li>
+<li><b>RMF:</b> nos municípios costeiros da Região Metropolitana (Caucaia, São Gonçalo do Amarante, Paracuru, Paraipaba, Trairi, Aquiraz e Cascavel), os trechos proibidos levam um traço branco e podem ser ocultados no botão "Exclusões da RMF".</li>
+<li><b>Leis municipais:</b> regulam as praias. Foram localizadas leis específicas em Aracati (Lei 029/2005 e Decreto 005/2020), Icapuí (Lei 1006/2024) e Beberibe (Lei 1612/2026, que libera toda a faixa de praia do município e trilhas nas dunas). Nos demais municípios não foi encontrada lei própria, e a proibição vem das placas do Detran-CE com base no Código de Trânsito (art. 187, I).</li>
+<li><b>Leis estaduais e federais:</b> regulam as unidades de conservação (APAs, parques, monumento natural e reservas extrativistas). Os decretos vêm da lista do MPCE. Nessas áreas o trânsito depende do decreto e do plano de manejo de cada uma, e a Resolução COEMA 14/1999 proíbe rali e trilha motorizada até 10 km das UCs estaduais.</li>
+<li><b>Dunas:</b> só estão no mapa as áreas com regra encontrada: Beberibe (trilhas da Lei 1612/2026); Canoa Quebrada, Cumbuco, Paracuru e Jericoacoara (só credenciados); Sabiaguaba, Aquiraz e Taíba (proibido). Lagoinha, Flecheiras, Tatajuba e Icapuí têm passeios de buggy, mas não achei a regra. Dunas não desenhadas não devem ser consideradas liberadas: em geral são Área de Preservação Permanente.</li>
+<li><b>Limites:</b> o Detran-CE mapeia 275 pontos proibidos, mas o site com esse mapa não estava acessível durante a pesquisa. Os trechos de praia aqui têm cerca de 2 a 4 km ao redor de cada localidade citada. As distâncias seguem uma linha de costa simplificada e ficam abaixo da extensão real.</li>
+</ul>
+<h2 class="sec">Fontes</h2>
+<ul id="srcs"></ul>
+</section>
+</div>
+<footer><div class="wrap">Pesquisa feita em dezembro de 2026. Mapa base: limites municipais do IBGE (via geodata-br). Este mapa não substitui a sinalização no local nem a consulta aos órgãos competentes.</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const D=__DATA__;
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=getComputedStyle(document.documentElement);
+const COL={praia:'#e3263a',uc:'#e3263a',municipal:'#e3263a',rmf_total:'#111',ok:'#14a06b'};
+const TAGC={praia:'#5b6770',uc:'#2f6f8f',municipal:'#8a5a00',rmf_total:'#111',ok:'#8a5a00'};
+const KN={praia:'Origem: placa do Detran (Código de Trânsito)',uc:'Origem: área protegida (lei estadual/federal)',municipal:'Origem: lei municipal',rmf_total:'Fortaleza (excluída)',ok:'Origem: lei municipal'};
+const RN={poente:'Costa do Sol Poente',nascente:'Costa do Sol Nascente',fortaleza:'Fortaleza'};
+const srcHtml=ids=>ids.map(i=>`<li><a href="${esc(D.S[i][1])}" target="_blank" rel="noopener">${esc(D.S[i][0])}</a></li>`).join('');
+const popup=t=>`<div class="st-b ${t.k==='ok'?'yes':'no'}">${t.k==='ok'?'PERMITIDO por lei municipal':'PROIBIDO transitar'}</div><h3>${esc(t.n)}</h3><div class="pm">${esc(t.m)} · ${esc(RN[t.r])} · ~${t.km} km${t.rmf?' · RMF':''}</div><span class="tag" style="background:${TAGC[t.k]}">${KN[t.k]}</span><p style="margin:6px 0">${esc(t.law)}</p><ul style="padding-left:16px;margin:0;font-size:12.5px">${srcHtml(t.src)}</ul>`;
+const popG=g=>`<div class="st-b yes">PERMITIDO (nenhuma proibição encontrada)</div><h3>De ${esc(g.s)} até ${esc(g.e)}</h3><div class="pm">${esc(g.m)} · ${esc(RN[g.r]||'')} · ~${g.km} km${g.via.length?' · passa por '+esc(g.via.join(', ')):''}</div><p style="margin:6px 0">Nenhuma lei ou placa de proibição encontrada nesta pesquisa, portanto presumidamente permitido. Respeite as placas no local, dunas, mangues, falésias, ninhos de tartaruga e banhistas (CTB).</p>`;
+const DZC={ok:'#14a06b',cred:'#2563eb',no:'#e3263a'};
+const DZN={ok:'DUNAS: passeio PERMITIDO nas trilhas da lei',cred:'DUNAS: só com bugueiro CREDENCIADO',no:'DUNAS: PROIBIDO'};
+const popZ=z=>`<div class="st-b" style="background:${DZC[z.k]}">${DZN[z.k]}</div><h3>${esc(z.n)}</h3><div class="pm">${esc(z.m)} · área aproximada</div><p style="margin:6px 0">${esc(z.law)}</p><ul style="padding-left:16px;margin:0;font-size:12.5px">${srcHtml(z.src)}</ul>`;
+const B={poente:[[-2.74,-41.3],[-3.72,-38.58]],nascente:[[-3.80,-38.42],[-4.84,-37.24]]};
+const inR=(x,r)=>x.r===r||x.r==='fortaleza';
+const PO={autoPanPaddingTopLeft:[10,60],autoPanPadding:[10,10],maxWidth:300};
+const M={};
+for(const [r,id] of [['poente','mapP'],['nascente','mapN']]){
+  const map=L.map(id,{zoomSnap:.1,scrollWheelZoom:false}).fitBounds(B[r],{padding:[8,8]});
+  map.attributionControl.setPrefix(false).addAttribution('Limites: IBGE / geodata-br');
+  L.polygon(D.base.state,{stroke:false,fillOpacity:1,interactive:false,className:'land2'}).addTo(map);
+  for(const [m,polys] of Object.entries(D.base.mun)) L.polygon(polys,{weight:1,fillOpacity:1,interactive:false,className:'land'}).addTo(map).bindTooltip(esc(m),{permanent:true,direction:'center',className:'mlab'});
+    const lay={proib:[],ok:[],rmf:[],dz:[]};
+  D.T.forEach(t=>{ if(!inR(t,r))return;
+    const g=L.layerGroup(), line=L.polyline(t.g,{color:COL[t.k],weight:t.k==='rmf_total'?9:8,opacity:.95,lineCap:'butt'}).bindPopup(popup(t),PO);
+    g.addLayer(line); if(t.rmf&&t.k!=='ok') g.addLayer(L.polyline(t.g,{color:'#fff',weight:2,dashArray:'4 6',interactive:false}));
+    (t.L??={})[r]={g,line};
+    (t.k==='ok'?lay.ok:(t.rmf||t.k==='rmf_total'?lay.rmf:lay.proib)).push({x:t,g});
+  });
+  D.G.forEach(g=>{ if(!inR(g,r))return; const l=L.polyline(g.g,{color:'#14a06b',weight:6,opacity:.9}).bindPopup(popG(g),PO); (g.L??={})[r]={g:l,line:l}; lay.ok.push({x:g,g:l}); });
+  D.DZ.forEach(z=>{ if(!inR(z,r))return; const l=L.polygon(z.g,{color:DZC[z.k],weight:2,dashArray:'5 4',fillColor:DZC[z.k],fillOpacity:.28}).bindPopup(popZ(z),PO); (z.L??={})[r]={g:l,line:l}; lay.dz.push({x:z,g:l}); });
+  const lmk=L.layerGroup().addTo(map), dot=()=>L.divIcon({className:'lm',iconSize:[12,12]});
+  D.T.forEach(t=>{ if(t.k==='rmf_total'||!inR(t,r))return; L.marker(t.c,{icon:dot(),keyboard:false}).bindTooltip(esc(t.n.split(' (')[0]),{permanent:true,direction:'right',offset:[6,0],className:'blab'}).on('click',()=>t.L[r].line.openPopup()).addTo(lmk); });
+  D.LM.forEach(l=>{ if(l.ll[1]>-38.5===(r==='nascente')) L.marker(l.ll,{icon:dot(),keyboard:false}).bindTooltip(esc(l.n),{permanent:true,direction:'right',offset:[6,0],className:'blab x'}).addTo(lmk); });
+  const el=document.getElementById(id);
+  const small=()=>matchMedia('(max-width:700px)').matches;
+  const lab=()=>{const z=map.getZoom();el.classList.toggle('hide-lab',z<(small()?8.5:9));el.classList.toggle('hide-blab',z<(small()?10:9.5))};
+  const Fit=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','fit');b.type='button';b.textContent='Ver tudo';L.DomEvent.disableClickPropagation(b);b.onclick=()=>fitOne(r);return b}});
+  new Fit({position:'topright'}).addTo(map);
+  map.on('zoomend',lab);
+  let lw=0; const ro=new ResizeObserver(()=>{const w=el.clientWidth;if(w&&Math.abs(w-lw)>4){lw=w;fitOne(r)}}); ro.observe(el);
+  M[r]={map,lay,el,lab};
+}
+function draw(){
+  const on={dz:document.getElementById('c-dz').checked,proib:document.getElementById('c-proib').checked,ok:document.getElementById('c-ok').checked,rmf:document.getElementById('c-rmf').checked};
+  for(const r in M) for(const k in M[r].lay) for(const {x,g} of M[r].lay[k]){ const show=on[k]&&(k!=='rmf'||on.proib||x.k==='rmf_total'); show?g.addTo(M[r].map):g.remove(); }
+}
+function fitOne(r){const m=M[r];m.map.closePopup();m.map.invalidateSize();m.map.fitBounds(B[r],{padding:[6,6]});m.lab();}
+function fit(){for(const r in M)fitOne(r);}
+function focus(x){const r=x.r==='fortaleza'?'poente':x.r, m=M[r], o=x.L[r]; if(!m.map.hasLayer(o.g))o.g.addTo(m.map); m.el.parentNode.previousElementSibling.scrollIntoView({block:'start'}); m.map.fitBounds(o.line.getBounds(),{maxZoom:12,padding:[30,30]}); o.line.openPopup();}
+function renderStats(){
+  const box=r=>{const s=D.stats[r];const p=Math.round(100*s.proib/(s.proib+s.livre));
+  return `<div class="st"><h2>${RN[r]}</h2><div class="nums"><div><b style="color:var(--red)">${s.proib} km</b><span>proibidos (${s.n} trechos)</span></div><div><b style="color:var(--ok)">${s.livre} km</b><span>permitidos (por lei ou sem proibição encontrada)</span></div></div><div class="track" aria-label="${p}% com proibição"><i style="width:${p}%;background:var(--red)"></i><i style="width:${100-p}%;background:var(--ok)"></i></div></div>`};
+  document.getElementById('stats').innerHTML=['poente','nascente'].map(box).join('')+`<div class="st"><h2>Fortaleza</h2><div class="nums"><div><b>~32 km</b><span>de orla excluídos do mapa: trânsito na areia não permitido</span></div></div></div>`;
+}
+const q=document.getElementById('q');
+const ord=x=>x.r==='poente'?0:x.r==='fortaleza'?1:2;
+const by=(a,b)=>ord(a[0])-ord(b[0]);
+function renderList(){
+  const s=q.value.trim().toLowerCase();
+  const items=D.T.map((t,i)=>[t,i]).filter(([t])=>t.k!=='ok'&&(!s||(t.n+' '+t.m+' '+t.law).toLowerCase().includes(s))).sort(by);
+  document.getElementById('lt').textContent=`Trechos proibidos (${items.length})`;
+  document.getElementById('list').innerHTML=items.map(([t,i])=>`<div class="item" tabindex="0" data-t="T" data-i="${i}" style="border-left-color:${COL[t.k]}"><div class="st-b no">PROIBIDO</div><h3>${esc(t.n)}</h3><div class="meta">${esc(RN[t.r])} · ${esc(t.m)} · ~${t.km} km${t.rmf?' · RMF':''}</div><span class="tag" style="background:${TAGC[t.k]}">${KN[t.k]}</span><p style="margin-top:6px">${esc(t.law)}</p><ul>${srcHtml(t.src)}</ul></div>`).join('')||'<p>Nenhum trecho encontrado.</p>';
+}
+function renderList2(){
+  const s=q.value.trim().toLowerCase();
+  const items=D.G.map((g,i)=>[g,i]).filter(([g])=>!s||(g.s+' '+g.e+' '+g.m+' '+g.via.join(' ')).toLowerCase().includes(s)).sort(by);
+  const okT=D.T.map((t,i)=>[t,i]).filter(([t])=>t.k==='ok'&&(!s||(t.n+' '+t.m+' '+t.law).toLowerCase().includes(s)));
+  document.getElementById('lt2').textContent=`Trechos permitidos (${items.length+okT.length})`;
+  document.getElementById('list2').innerHTML=okT.map(([t,i])=>`<div class="item" tabindex="0" data-t="T" data-i="${i}" style="border-left-color:var(--ok)"><div class="st-b yes">PERMITIDO por lei municipal</div><h3>${esc(t.n)}</h3><div class="meta">${esc(RN[t.r])} · ${esc(t.m)} · ~${t.km} km</div><p>${esc(t.law)}</p><ul>${srcHtml(t.src)}</ul></div>`).join('')+items.map(([g,i])=>`<div class="item" tabindex="0" data-t="G" data-i="${i}" style="border-left-color:var(--ok)"><div class="st-b yes">PERMITIDO</div><h3>De ${esc(g.s)} até ${esc(g.e)}</h3><div class="meta">${esc(RN[g.r])} · ${esc(g.m)} · ~${g.km} km${g.rmf?' · RMF':''}</div>${g.via.length?`<p>Passa por ${esc(g.via.join(', '))}.</p>`:''}</div>`).join('')||'<p>Nenhum trecho encontrado.</p>';
+}
+function renderList3(){
+  const s=q.value.trim().toLowerCase();
+  const items=D.DZ.map((z,i)=>[z,i]).filter(([z])=>!s||(z.n+' '+z.m+' '+z.law).toLowerCase().includes(s)).sort(by);
+  document.getElementById('lt3').textContent=`Dunas (${items.length})`;
+  document.getElementById('list3').innerHTML=items.map(([z,i])=>`<div class="item" tabindex="0" data-t="DZ" data-i="${i}" style="border-left-color:${DZC[z.k]}"><div class="st-b" style="background:${DZC[z.k]}">${DZN[z.k]}</div><h3>${esc(z.n)}</h3><div class="meta">${esc(RN[z.r])} · ${esc(z.m)}</div><p>${esc(z.law)}</p><ul>${srcHtml(z.src)}</ul></div>`).join('')||'<p>Nenhuma área de dunas encontrada.</p>';
+}
+for(const id of ['list','list2','list3']){
+  const el=document.getElementById(id);
+  const act=e=>{const it=e.target.closest('.item');if(it)focus(D[it.dataset.t][+it.dataset.i])};
+  el.addEventListener('click',e=>{if(!e.target.closest('a'))act(e)});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e)}});
+}
+q.addEventListener('input',()=>{renderList();renderList2();renderList3()});
+for(const id of ['c-proib','c-ok','c-rmf','c-dz']) document.getElementById(id).addEventListener('change',draw);
+document.getElementById('srcs').innerHTML=Object.keys(D.S).map(k=>srcHtml([k])).join('');
+if(matchMedia('(max-width:700px)').matches) for(const d of document.querySelectorAll('.grp')) d.open=false;
+for(const id of ['list','list2','list3']){const d=document.getElementById(id).closest('details');q.addEventListener('input',()=>{if(q.value.trim())d.open=true});}
+draw();renderStats();renderList();renderList2();renderList3();fit();
+}
+</script>
+</body>
+</html>
